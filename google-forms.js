@@ -10,9 +10,9 @@ function onSubmit(e) {
     const adminUrl = "https://docs.google.com/forms/d/" + form.getId() + "/edit#responses"; // link to edit google forms
 
     let userEmail = response.getRespondentEmail() || "Error";
-    let discordUserMention = "Error"; // 
+    let discordUserMention = "Error"; // For a mention
     let items = [];
-    let embedColor = 16777215; 
+    let embedColor = 16777215; // Color
 
     for (const responseAnswer of itemResponses) {
       const question = responseAnswer.getItem().getTitle();
@@ -31,8 +31,18 @@ function onSubmit(e) {
         }
       }
 
-// USE question blocks if it is appropriate in the form. The original form can be seen at the link https://forms.gle/fCRAdRoMkH9CgZSy8
-      if (question === "What do you want to do with this form?") { 
+// // USE the question and translation blocks, if appropriate in the form. The original form can be viewed at the link https://forms.gle/fCRAdRoMkH9CgZSy8
+      
+      let translatedText = "";
+      try {
+        translatedText = LanguageApp.translate(answerString, '', 'en'); // Translating text for a form, in the case of a multilingual audience
+      } catch (err) {
+        translatedText = "[Error translation]";
+      }
+
+      let combinedValue = `${answerString}\n**Translated:**\n${translatedText}\n\n`;
+
+      if (question === "What do you want to do with this form?") {
         if (answerString.includes("Report a problem")) {
           embedColor = 12597547;
         } else if (answerString.includes("Create feedback")) {
@@ -40,7 +50,7 @@ function onSubmit(e) {
         }
       }
 
-      if (userEmail === "Error" && (qLower.includes("email") || qLower.includes("почта"))) {
+      if (userEmail === "Error" && (qLower.includes("email"))) {
         userEmail = answerString;
       }
 
@@ -77,6 +87,27 @@ function onSubmit(e) {
     UrlFetchApp.fetch(POST_URL, options);
 
   } catch (err) {
-    console.error("Er: " + err.message);
+    console.error("Error: " + err.message);
   }
+}
+
+// A function for automatic trigger updates
+function resetFormTrigger() {
+  const form = FormApp.getActiveForm();
+  const triggers = ScriptApp.getProjectTriggers();
+  
+  // Deleting old triggers so that they are not duplicated
+  for (let i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'onSubmit') {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+  
+  // Creating a new clean trigger for submitting the form
+  ScriptApp.newTrigger('onSubmit')
+    .forForm(form)
+    .onFormSubmit()
+    .create();
+    
+  console.log("Trigger has been successfully updated by automation!");
 }
