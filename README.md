@@ -52,6 +52,7 @@ For example, I will create a form of 2 questions. I also find it strange to show
 ![image](https://github.com/Epohandro/Google-for-Discord/assets/100685424/c96561f2-199d-40ff-a867-e67e8bf5b0b9)
 
 5. 7. *If an error occurs, just try the same procedure again, sometimes it happens
+   8. It is necessary to create a trigger for "resetFromTrigger" in the same way with the choice of the event source - a time trigger.
 #
 #
 # Let's summarize everything
